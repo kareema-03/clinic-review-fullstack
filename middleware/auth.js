@@ -1,6 +1,4 @@
 const jwt = require('jsonwebtoken');
-require('dotenv').config();
-
 
 function auth(req, res, next) {
   // 1. อ่าน token จาก header

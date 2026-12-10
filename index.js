@@ -115,28 +115,8 @@ const ALLOWED_SLOTS = [
   '15:00', '15:30',
 ];
 
-app.post('/appointments', async (req, res) => {
-  // 1. อ่าน token จาก header
-  const authHeader = req.headers.authorization; // "Bearer xxxx"
-  if (!authHeader) {
-    return res.status(401).json({ message: 'Missing token' });
-  }
-
-  const [schema, token] = authHeader.split(' ');
-  if (schema !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'Invalid authorization header' });
-  }
-
-  // 2. ถอดรหัส token
-  let payload;
-  try {
-    payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    console.error(err);
-    return res.status(401).json({ message: 'Invalid or expired token' });
-  }
-
-  const userId = payload.id; // user_id มาจาก token เท่านั้น
+app.post('/appointments', auth, async (req, res) => {
+  const userId = req.userId; // user_id มาจาก token เท่านั้น
 
   // 3. รับและตรวจข้อมูลจาก body
   const { appointment_date, time_slot } = req.body;
@@ -208,7 +188,7 @@ app.get('/appointments/me', auth, async (req, res) => {
   try{
     const [rows] = await db.query(
       `SELECT id,
-              DATE_FORMAT (appointment_date, '%Y-%m-%d') AS appointment,
+              DATE_FORMAT (appointment_date, '%Y-%m-%d') AS appointment_date,
               time_slot,
               status
         FROM appointments
@@ -226,35 +206,14 @@ app.get('/appointments/me', auth, async (req, res) => {
   }
 })
 
-app.delete('/appointments/:id', async (req, res) => {
-
-  const authHeader = req.headers.authorization;
-  if(!authHeader) {
-    return res.status(401).json({ message: 'Missing token '});
-  }
-
+app.delete('/appointments/:id', auth, async (req, res) => {
+  const userId = req.userId;
   const id = Number(req.params.id);
 
   if (typeof id !== 'number' || !id) {
     return res.status(400).json({ message: 'Invalid appointment id' });
   }
 
-
-  const [schema, token] = authHeader.split(' ');
-  if(schema !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'Invalid token' })
-  }
-
-  let payload;
-  try {
-    payload = jwt.verify(token, process.env.JWT_SECRET);
-  } catch (err) {
-    console.error(err);
-    return res.status(401).json({ message: 'Invalid or expired token' });
-  }
-
-  const userId = payload.id; // user_id มาจาก token เท่านั้น
-  
   try{
     const [rows] = await db.query(
       'SELECT id, user_id, status FROM appointments WHERE id = ?',
