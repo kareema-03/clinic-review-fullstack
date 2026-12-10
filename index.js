@@ -1,7 +1,8 @@
 const express = require('express');
 const mysql = require('mysql2/promise')
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken')
+const jwt = require('jsonwebtoken');
+const auth = require('./middleware/auth');
 require('dotenv').config();
 
 const app = express();
@@ -121,8 +122,8 @@ app.post('/appointments', async (req, res) => {
     return res.status(401).json({ message: 'Missing token' });
   }
 
-  const [scheme, token] = authHeader.split(' ');
-  if (scheme !== 'Bearer' || !token) {
+  const [schema, token] = authHeader.split(' ');
+  if (schema !== 'Bearer' || !token) {
     return res.status(401).json({ message: 'Invalid authorization header' });
   }
 
@@ -201,32 +202,8 @@ app.post('/appointments', async (req, res) => {
   }
 });
 
-app.get('/appointments/me', async (req, res) => {
-  // 1. อ่าน token จาก header
-  const authHeader = req.headers.authorization;
-  if(!authHeader) {
-    return res.status(401).json({
-      message: 'Missing tokem'
-    })
-  }
-  console.log('authHeader', authHeader)
-  const [schema, token] = authHeader.split(' ');
-  if(schema !== 'Bearer' || !token) {
-    return res.status(401).json({ message: 'Invalid authorization header'})
-  }
-
-  // 2. verify
-  let payload;
-  try{
-    payload = jwt.verify(token, process.env.JWT_SECRET)
-  } catch(err) {
-    console.error(err)
-    return res.status(401).json({ message: 'Invalid or expired token' })
-  }
-  console.log('payload: ', payload)
-  // 3. ใช้ user.id จาก token 
-  const userId = payload.id;
-
+app.get('/appointments/me', auth, async (req, res) => {
+  const userId = req.userId;
   // 3. ดึงรายการนัดหมาย
   try{
     const [rows] = await db.query(
