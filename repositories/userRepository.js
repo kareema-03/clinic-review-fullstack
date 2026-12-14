@@ -9,8 +9,6 @@ async function create(name, email, password) {
     );
     return result.insertId;
   } catch(err){
-    console.log('Repository:', err.code);
-
     if (err.code === 'ER_DUP_ENTRY') throw new DuplicateEntryError();
     throw err; // error อื่นปล่อยผ่านให้ชั้นที่เกี่ยวข้องจัดการ
   }

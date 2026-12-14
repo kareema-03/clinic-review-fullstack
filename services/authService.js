@@ -24,7 +24,6 @@ async function register(name, email, password) {
     const id = await userRepository.create(name, email, hash);
     return {id, name, email}
   }catch(err){
-    console.log('Service:', err.constructor.name);
     if(err instanceof DuplicateEntryError) {
       throw new AppError('CONFLICT', 'Email is already registered');
     }

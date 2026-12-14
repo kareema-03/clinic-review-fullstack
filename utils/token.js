@@ -1,18 +1,3 @@
-// const jwt = require('jsonwebtoken');
-
-// function signToken(userId) {
-//   const token = jwt.sign({id: userId}, process.env.JWT_SECRET, { expiresIn: '1h' });
-//   return token;
-// }
-
-// function verifyToken(token) {
-//   let payload;
-//   payload = jwt.verify(token, process.env.JWT_SECRET);
-//   return payload.id;
-// }
-
-// module.exports = { signToken, verifyToken }
-// utils/token.js
 const jwt = require('jsonwebtoken');
 const AppError = require('../errors/AppError');
 
