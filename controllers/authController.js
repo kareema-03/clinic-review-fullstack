@@ -1,14 +1,12 @@
 const authService = require("../services/authService");
 
 async function register(req, res) {
-  const { name, email, password } = req.body ?? {};
-  const result = await authService.register(name, email, password);
+  const result = await authService.register(req.body ?? {});
   return res.status(201).json(result);
 }
 
 async function login(req, res) {
-  const { email, password } = req.body ?? {};
-  const token = await authService.login(email, password);
+  const token = await authService.login(req.body ?? {});
   return res.status(200).json({token: token});
 }
 
