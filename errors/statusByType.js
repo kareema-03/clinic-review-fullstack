@@ -1,0 +1,9 @@
+const STATUS_BY_TYPE = {
+  VALIDATION: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+};
+
+module.exports = STATUS_BY_TYPE;

@@ -1,13 +1,7 @@
 // controllers/appointmentController
 const appointmentService = require('../services/appointmentService')
 const AppError = require('../errors/AppError');
-
-const STATUS_BY_TYPE = {
-  VALIDATION: 400,
-  CONFLICT: 409,
-  NOT_FOUND: 404,
-  FORBIDDEN: 403,
-};
+const STATUS_BY_TYPE = require('../errors/statusByType');
 
 async function getMyAppointments(req, res) {
   try{
